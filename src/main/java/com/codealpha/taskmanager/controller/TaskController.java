@@ -1,9 +1,18 @@
-package com.codealpha.taskmanager;
+
+package com.codealpha.taskmanager.controller;
+
+import com.codealpha.taskmanager.dto.request.CreateTaskRequest;
+import com.codealpha.taskmanager.dto.request.UpdateTaskRequest;
+import com.codealpha.taskmanager.dto.response.TaskResponse;
+import com.codealpha.taskmanager.service.TaskService;
+
+import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.net.URI;
 import java.util.List;
 
 @RestController
@@ -17,30 +26,36 @@ public class TaskController {
     }
 
     @PostMapping
-    public ResponseEntity<Task> createTask(@RequestBody Task task) {
-        Task createdTask = taskService.createTask(task);
+    public ResponseEntity<TaskResponse> createTask(
+            @Valid @RequestBody CreateTaskRequest request) {
 
-        return ResponseEntity.status(HttpStatus.CREATED).body(createdTask);
+        TaskResponse createdTask = taskService.createTask(request);
+
+        return ResponseEntity
+                .created(URI.create("/api/tasks/" + createdTask.id()))
+                .body(createdTask);
     }
 
     @GetMapping
-    public List<Task> getAllTasks() {
+    public List<TaskResponse> getAllTasks() {
         return taskService.getAllTasks();
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Task> getTaskById(@PathVariable Long id) {
+    public ResponseEntity<TaskResponse> getTaskById(
+            @PathVariable Long id) {
+
         return taskService.getTaskById(id)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Task> updateTask(
+    public ResponseEntity<TaskResponse> updateTask(
             @PathVariable Long id,
-            @RequestBody Task task) {
+            @Valid @RequestBody UpdateTaskRequest request) {
 
-        return taskService.updateTask(id, task)
+        return taskService.updateTask(id, request)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
