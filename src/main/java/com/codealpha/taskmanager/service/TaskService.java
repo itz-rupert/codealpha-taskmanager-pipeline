@@ -1,3 +1,4 @@
+
 package com.codealpha.taskmanager.service;
 
 import com.codealpha.taskmanager.Milestone;
@@ -65,7 +66,8 @@ public class TaskService {
                     // A null description explicitly clears the existing value.
                     existingTask.setDescription(request.description());
 
-                    if (request.status() != null) {
+                    if (request.status() != null
+                            && request.status() != existingTask.getStatus()) {
                         existingTask.changeStatus(request.status());
                     }
 
@@ -95,6 +97,9 @@ public class TaskService {
 
                     task.addMilestone(milestone);
 
+                    // Persist pending changes and obtain the generated milestone ID.
+                    taskRepository.flush();
+
                     return toTaskResponse(task);
                 });
     }
@@ -115,7 +120,8 @@ public class TaskService {
 
         Optional<Milestone> milestoneOptional = task.getMilestones()
                 .stream()
-                .filter(milestone -> milestone.getId().equals(milestoneId))
+                .filter(milestone ->
+                        milestone.getId().equals(milestoneId))
                 .findFirst();
 
         if (milestoneOptional.isEmpty()) {
@@ -145,7 +151,8 @@ public class TaskService {
 
         Optional<Milestone> milestoneOptional = task.getMilestones()
                 .stream()
-                .filter(milestone -> milestone.getId().equals(milestoneId))
+                .filter(milestone ->
+                        milestone.getId().equals(milestoneId))
                 .findFirst();
 
         if (milestoneOptional.isEmpty()) {

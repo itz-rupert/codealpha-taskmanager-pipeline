@@ -2,13 +2,14 @@
 package com.codealpha.taskmanager.controller;
 
 import com.codealpha.taskmanager.dto.request.CreateTaskRequest;
+import com.codealpha.taskmanager.dto.request.MilestoneRequest;
+import com.codealpha.taskmanager.dto.request.UpdateMilestoneRequest;
 import com.codealpha.taskmanager.dto.request.UpdateTaskRequest;
 import com.codealpha.taskmanager.dto.response.TaskResponse;
 import com.codealpha.taskmanager.service.TaskService;
 
 import jakarta.validation.Valid;
 
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -68,5 +69,40 @@ public class TaskController {
         }
 
         return ResponseEntity.notFound().build();
+    }
+
+    @PostMapping("/{taskId}/milestones")
+    public ResponseEntity<TaskResponse> addMilestone(
+            @PathVariable Long taskId,
+            @Valid @RequestBody MilestoneRequest request) {
+
+        return taskService.addMilestone(taskId, request)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }
+
+    @PatchMapping("/{taskId}/milestones/{milestoneId}")
+    public ResponseEntity<TaskResponse> updateMilestoneCompletion(
+            @PathVariable Long taskId,
+            @PathVariable Long milestoneId,
+            @Valid @RequestBody UpdateMilestoneRequest request) {
+
+        return taskService.updateMilestoneCompletion(
+                        taskId,
+                        milestoneId,
+                        request
+                )
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }
+
+    @DeleteMapping("/{taskId}/milestones/{milestoneId}")
+    public ResponseEntity<TaskResponse> deleteMilestone(
+            @PathVariable Long taskId,
+            @PathVariable Long milestoneId) {
+
+        return taskService.deleteMilestone(taskId, milestoneId)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
     }
 }
