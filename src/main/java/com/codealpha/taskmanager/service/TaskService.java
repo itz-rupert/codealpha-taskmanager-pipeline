@@ -121,7 +121,7 @@ public class TaskService {
         Optional<Milestone> milestoneOptional = task.getMilestones()
                 .stream()
                 .filter(milestone ->
-                        milestone.getId().equals(milestoneId))
+                        milestoneId.equals(milestone.getId()))
                 .findFirst();
 
         if (milestoneOptional.isEmpty()) {
@@ -152,7 +152,7 @@ public class TaskService {
         Optional<Milestone> milestoneOptional = task.getMilestones()
                 .stream()
                 .filter(milestone ->
-                        milestone.getId().equals(milestoneId))
+                        milestoneId.equals(milestone.getId()))
                 .findFirst();
 
         if (milestoneOptional.isEmpty()) {
