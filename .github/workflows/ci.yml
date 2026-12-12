@@ -26,3 +26,11 @@ jobs:
 
       - name: Build and test
         run: ./gradlew clean build
+
+      - name: Upload application JAR
+        uses: actions/upload-artifact@v7
+        with:
+          name: taskmanager-application
+          path: build/libs/*-SNAPSHOT.jar
+          if-no-files-found: error
+          retention-days: 7
